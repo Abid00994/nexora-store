@@ -103,12 +103,19 @@ function Features() {
   );
 }
 
-function ProductCard({ product, onAdd, badge }) {
+function ProductCard({ product, onAdd, onOpen, badge }) {
   const off = product.oldPrice
     ? Math.round((1 - product.price / product.oldPrice) * 100)
     : 0;
   return (
-    <article className="card">
+    <article
+      className="card"
+      role="button"
+      tabIndex={0}
+      onClick={() => onOpen(product)}
+      onKeyDown={(event) => event.key === 'Enter' && onOpen(product)}
+      onContextMenu={(event) => { event.preventDefault(); onOpen(product); }}
+    >
       {badge && <span className="badge">{badge}</span>}
       <div className="card-img" style={{ backgroundColor: product.color }}>
         <img src={product.image} alt={product.name} loading="lazy" />
@@ -120,13 +127,13 @@ function ProductCard({ product, onAdd, badge }) {
           {product.oldPrice && <s>{money(product.oldPrice)}</s>}
           {off > 0 && <em>-{off}%</em>}
         </div>
-        <button className="btn full" onClick={() => onAdd(product.id)}>Add to cart</button>
+        <button className="btn full" onClick={(event) => { event.stopPropagation(); onAdd(product.id); }}>Add to cart</button>
       </div>
     </article>
   );
 }
 
-function ProductSection({ id, title, tag, badge, onAdd }) {
+function ProductSection({ id, title, tag, badge, onAdd, onOpen }) {
   const items = products.filter((p) => p.tags.includes(tag));
   if (!items.length) return null;
   return (
@@ -134,7 +141,7 @@ function ProductSection({ id, title, tag, badge, onAdd }) {
       <h2>{title}</h2>
       <div className="grid">
         {items.map((p) => (
-          <ProductCard key={p.id} product={p} onAdd={onAdd} badge={badge} />
+          <ProductCard key={p.id} product={p} onAdd={onAdd} onOpen={onOpen} badge={badge} />
         ))}
       </div>
     </section>
@@ -212,6 +219,135 @@ function MobileNav({ onCart, cartCount }) {
       <a href="#products">Products</a>
       <button onClick={onCart}>Cart ({cartCount})</button>
     </nav>
+  );
+}
+
+function Stars({ rating }) {
+  return (
+    <span className="stars" aria-label={`${rating} out of 5 stars`}>
+      {'★★★★★'.split('').map((star, index) => (
+        <span key={index} className={index < Math.round(rating) ? 'star filled' : 'star'}>{star}</span>
+      ))}
+    </span>
+  );
+}
+
+function ProductDetails({ product, onClose, onAdd }) {
+  const [quantity, setQuantity] = useState(1);
+  const [selectedImage, setSelectedImage] = useState(product.image);
+
+  useEffect(() => {
+    setQuantity(1);
+    setSelectedImage(product.image);
+  }, [product]);
+
+  const reviews = [
+    { name: 'Tasnim R.', rating: 5, text: 'Excellent quality and exactly as described. Delivery was quick.' },
+    { name: 'Mahmud H.', rating: 4, text: 'Works well and feels premium. I would happily recommend it.' },
+  ];
+
+  return (
+    <main className="product-page">
+      <div className="container detail-top">
+        <button className="back-btn" onClick={onClose}>← Back to store</button>
+        <span className="breadcrumb">Home / {product.category} / {product.name}</span>
+      </div>
+
+      <section className="container detail-layout">
+        <div className="detail-gallery">
+          <div className="detail-main-image">
+            <img src={selectedImage} alt={product.name} />
+          </div>
+          <div className="detail-thumbnails">
+            {[product.image, product.image, product.image].map((image, index) => (
+              <button
+                key={index}
+                className={selectedImage === image ? 'active' : ''}
+                onClick={() => setSelectedImage(image)}
+                aria-label={`View ${product.name} image ${index + 1}`}
+              >
+                <img src={image} alt="" />
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="detail-info">
+          {product.oldPrice && <span className="detail-badge">Sale</span>}
+          <h1>{product.name}</h1>
+          <div className="rating-row">
+            <Stars rating={product.rating} />
+            <strong>{product.rating}</strong>
+            <button className="review-link" onClick={() => document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth' })}>
+              {product.reviewCount} reviews
+            </button>
+          </div>
+          <div className="detail-price">
+            <strong>{money(product.price)}</strong>
+            {product.oldPrice && <s>{money(product.oldPrice)}</s>}
+          </div>
+          <p className="detail-description">{product.description}</p>
+
+          <div className="stock-row">
+            <span className="in-stock">● In stock</span>
+            <span>{product.stock} units available</span>
+          </div>
+
+          <div className="detail-actions">
+            <div className="detail-qty">
+              <button onClick={() => setQuantity((value) => Math.max(1, value - 1))} aria-label="Decrease quantity">−</button>
+              <span>{quantity}</span>
+              <button onClick={() => setQuantity((value) => Math.min(product.stock, value + 1))} aria-label="Increase quantity">+</button>
+            </div>
+            <button
+              className="btn detail-cart"
+              onClick={() => {
+                for (let i = 0; i < quantity; i += 1) onAdd(product.id);
+              }}
+            >
+              Add {quantity > 1 ? `${quantity} items` : 'to cart'}
+            </button>
+          </div>
+
+          <div className="detail-benefits">
+            <span>✓ Secure payment</span>
+            <span>✓ Fast delivery</span>
+            <span>✓ 7-day return</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="container detail-docs">
+        <div className="product-info-card">
+          <h2>Product details</h2>
+          <ul>
+            {product.details.map((detail) => <li key={detail}>✓ {detail}</li>)}
+          </ul>
+        </div>
+        <div className="product-info-card">
+          <h2>Delivery information</h2>
+          <p>Inside Dhaka: 1–2 business days</p>
+          <p>Outside Dhaka: 3–5 business days</p>
+          <p>Cash on delivery is available.</p>
+        </div>
+      </section>
+
+      <section id="reviews" className="container reviews">
+        <div className="reviews-head">
+          <h2>Customer reviews</h2>
+          <div><strong>{product.rating}</strong> out of 5 <span>from {product.reviewCount} reviews</span></div>
+        </div>
+        {reviews.map((review) => (
+          <article className="review" key={review.name}>
+            <div className="review-meta">
+              <strong>{review.name}</strong>
+              <Stars rating={review.rating} />
+            </div>
+            <p>{review.text}</p>
+          </article>
+        ))}
+      </section>
+    </main>
   );
 }
 
@@ -309,10 +445,17 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState('login');
+  const [selectedProduct, setSelectedProduct] = useState(null);
 
   useEffect(() => {
     const savedSession = localStorage.getItem('nexora-session');
     if (savedSession) setUser(JSON.parse(savedSession));
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => setSelectedProduct(null);
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
   const login = (userData) => {
@@ -327,6 +470,16 @@ export default function App() {
   };
 
   const addToCart = (id) => setCart((c) => ({ ...c, [id]: (c[id] || 0) + 1 }));
+  const openProduct = (product) => {
+    setSelectedProduct(product);
+    window.history.pushState({ productId: product.id }, '', `#product-${product.id}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  const closeProduct = () => {
+    setSelectedProduct(null);
+    if (window.location.hash.startsWith('#product-')) window.history.pushState({}, '', window.location.pathname);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   const changeQty = (id, delta) =>
     setCart((c) => {
       const next = (c[id] || 0) + delta;
@@ -350,12 +503,14 @@ export default function App() {
       <TopBar query={query} setQuery={setQuery} cartCount={cartCount} onCart={() => setCartOpen(true)} user={user} onAuth={(mode) => { setAuthMode(mode); setAuthOpen(true); }} onLogout={logout} />
       <CategoryNav active={category} setActive={(id) => { setCategory(id); setQuery(''); }} />
 
-      {searching ? (
+      {selectedProduct ? (
+        <ProductDetails product={selectedProduct} onClose={closeProduct} onAdd={addToCart} />
+      ) : searching ? (
         <section id="products" className="container section">
           <h2>{results.length ? `Results (${results.length})` : 'No products found'}</h2>
           <div className="grid">
             {results.map((p) => (
-              <ProductCard key={p.id} product={p} onAdd={addToCart} />
+              <ProductCard key={p.id} product={p} onAdd={addToCart} onOpen={openProduct} />
             ))}
           </div>
         </section>
@@ -363,10 +518,10 @@ export default function App() {
         <>
           <HeroSlider />
           <Features />
-          <ProductSection id="products" title="Best Selling" tag="best" badge="HOT" onAdd={addToCart} />
-          <ProductSection title="New Arrivals" tag="new" badge="NEW" onAdd={addToCart} />
-          <ProductSection title="Today's Deals" tag="deal" badge="DEAL" onAdd={addToCart} />
-          <ProductSection title="Featured" tag="featured" onAdd={addToCart} />
+          <ProductSection id="products" title="Best Selling" tag="best" badge="HOT" onAdd={addToCart} onOpen={openProduct} />
+          <ProductSection title="New Arrivals" tag="new" badge="NEW" onAdd={addToCart} onOpen={openProduct} />
+          <ProductSection title="Today's Deals" tag="deal" badge="DEAL" onAdd={addToCart} onOpen={openProduct} />
+          <ProductSection title="Featured" tag="featured" onAdd={addToCart} onOpen={openProduct} />
         </>
       )}
 
