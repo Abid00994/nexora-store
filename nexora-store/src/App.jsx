@@ -7,7 +7,7 @@ function TopBar({ query, setQuery, cartCount, onCart, user, onAuth, onLogout }) 
   return (
     <header className="topbar">
       <div className="container topbar-inner">
-        <a href="#" className="logo">Nexora<span>Shop</span></a>
+        <a href="#" className="logo">Xnova</a>
         <div className="search">
           <input
             value={query}
@@ -191,7 +191,7 @@ function Footer() {
     <footer className="footer">
       <div className="container footer-grid">
         <div>
-          <h4>NexoraShop</h4>
+          <h4>Xnova</h4>
           <p>Your everyday online marketplace for fashion, tech and home.</p>
         </div>
         <div>
@@ -207,7 +207,7 @@ function Footer() {
           <ul><li>+880 1XXX-XXXXXX</li><li>hello@example.com</li><li>Dhaka, Bangladesh</li></ul>
         </div>
       </div>
-      <div className="copy">© {new Date().getFullYear()} NexoraShop. All rights reserved.</div>
+      <div className="copy">© {new Date().getFullYear()} Xnova. All rights reserved.</div>
     </footer>
   );
 }
