@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "cd nexora-store && npm ci",
+  "buildCommand": "cd nexora-store && npm run build",
+  "outputDirectory": "nexora-store/dist"
+}
