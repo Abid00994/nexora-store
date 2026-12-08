@@ -67,7 +67,12 @@ function HeroSlider() {
 
   return (
     <section className="hero container">
-      <div className="hero-slide" style={{ background: s.color }}>
+      <div
+        className="hero-slide"
+        style={{
+          backgroundImage: `linear-gradient(90deg, rgba(255,255,255,.96) 0%, rgba(255,255,255,.78) 42%, rgba(255,255,255,.12) 100%), url("${s.image}")`,
+        }}
+      >
         <div>
           <h1>{s.title}</h1>
           <p>{s.subtitle}</p>
@@ -105,8 +110,8 @@ function ProductCard({ product, onAdd, badge }) {
   return (
     <article className="card">
       {badge && <span className="badge">{badge}</span>}
-      <div className="card-img" style={{ background: product.color }}>
-        <span>{product.name.split(' ')[0]}</span>
+      <div className="card-img" style={{ backgroundColor: product.color }}>
+        <img src={product.image} alt={product.name} loading="lazy" />
       </div>
       <div className="card-body">
         <h4>{product.name}</h4>
@@ -153,6 +158,7 @@ function CartDrawer({ open, cart, onClose, onQty }) {
         {items.length === 0 && <p className="muted">Your cart is empty.</p>}
         {items.map(({ product, qty }) => (
           <div key={product.id} className="line">
+            <img className="cart-thumb" src={product.image} alt="" />
             <div>
               <strong>{product.name}</strong>
               <div className="muted">{money(product.price)}</div>
